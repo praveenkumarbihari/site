@@ -383,6 +383,16 @@
                             <span class="portfolio-item-name text-[11px] font-semibold truncate w-full">SSM</span>
                             <span class="portfolio-item-sub text-[10px] truncate w-full mt-1 leading-tight">Swiggy Support Management</span>
                         </div>
+                        <div onclick="openProject('mann', event)" class="flex flex-col items-center text-center group cursor-pointer p-2.5 rounded-lg hover:bg-white/10 border border-white/5 hover:border-violet-500/30 transition" title="Opens Mann on GitHub in a new tab">
+                            <i class="fas fa-folder text-violet-400 text-3xl mb-1.5 group-hover:scale-105 transition-transform"></i>
+                            <span class="portfolio-item-name text-[11px] font-semibold truncate w-full">Mann</span>
+                            <span class="portfolio-item-sub text-[10px] truncate w-full mt-1 leading-tight">Creator-First Music Platform</span>
+                        </div>
+                        <div onclick="openProject('spin')" class="flex flex-col items-center text-center group cursor-pointer p-2.5 rounded-lg hover:bg-white/10 border border-white/5 hover:border-emerald-500/30 transition">
+                            <i class="fas fa-folder text-emerald-400 text-3xl mb-1.5 group-hover:scale-105 transition-transform"></i>
+                            <span class="portfolio-item-name text-[11px] font-semibold truncate w-full">Lucky Spin</span>
+                            <span class="portfolio-item-sub text-[10px] truncate w-full mt-1 leading-tight">Christmas Gift Wheel</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -691,6 +701,21 @@
                 icon: 'fa-solid fa-hamburger',
                 iconColor: 'text-orange-400',
                 newTab: true
+            },
+            mann: {
+                name: 'Mann',
+                subtitle: 'Creator-First Music Platform',
+                path: 'https://github.com/praveenkumarbihari/site/tree/main/projects/Mann',
+                icon: 'fa-solid fa-music',
+                iconColor: 'text-violet-400',
+                newTab: true
+            },
+            spin: {
+                name: 'Lucky Spin',
+                subtitle: 'Christmas Gift Wheel',
+                path: 'projects/sc/index.html',
+                icon: 'fa-solid fa-gift',
+                iconColor: 'text-emerald-400'
             }
         };
 
@@ -1121,6 +1146,14 @@
                     case 'ssm':
                         openProject('ssm');
                         outLine.innerHTML = '<span class="text-orange-400">Opened</span> SSM in a new tab — Swiggy Support Management.';
+                        break;
+                    case 'mann':
+                        openProject('mann');
+                        outLine.innerHTML = '<span class="text-violet-400">Opened</span> Mann on GitHub in a new tab — Creator-First Music Platform.';
+                        break;
+                    case 'spin':
+                        openProject('spin');
+                        outLine.innerHTML = '<span class="text-emerald-400">Opened</span> Lucky Spin — Christmas Gift Wheel.';
                         break;
                     case 'clear':
                         termHistory.innerHTML = '';

@@ -1,0 +1,12 @@
+---
+description: Mann admin panel conventions
+globs: apps/admin/**/*
+alwaysApply: false
+---
+
+# Admin Panel
+
+- Next.js on port 3002, dark theme matching landing (mann-orange)
+- Auth via JWT stored in localStorage — calls `/api/v1/auth/login`
+- All admin API routes under `/api/v1/admin/*` require admin role
+- Upload uses FormData to `/admin/tracks/upload`

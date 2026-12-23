@@ -1,0 +1,14 @@
+---
+description: Mann landing page conventions
+globs: apps/landing/**/*
+alwaysApply: false
+---
+
+# Landing Page Conventions
+
+- Next.js App Router, TypeScript, Tailwind CSS
+- Messaging: creator-first economy, not "free Spotify"
+- Three pillars: Listen (free) · Support (direct) · Create (future)
+- Mobile-first, fast LCP, minimal JS on hero
+- CTAs: "Get the app" / "Join as artist" — link to app stores when ready
+- Use ₹ for pricing examples; India-first tone

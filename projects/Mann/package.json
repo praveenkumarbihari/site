@@ -1,0 +1,25 @@
+{
+  "name": "mann",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Creator-first free music streaming platform",
+  "scripts": {
+    "dev": "npm run dev --workspace=@mann/landing",
+    "dev:landing": "npm run dev --workspace=@mann/landing",
+    "dev:backend": "npm run dev --workspace=@mann/backend",
+    "dev:admin": "npm run dev --workspace=@mann/admin",
+    "db:migrate": "npm run db:migrate --workspace=@mann/backend",
+    "db:seed": "npm run db:seed --workspace=@mann/backend",
+    "build:shared": "npm run build --workspace=@mann/shared",
+    "infra:up": "docker compose up -d --build",
+    "infra:down": "docker compose down",
+    "infra:seed": "docker compose exec backend node dist/scripts/seed.js",
+    "infra:logs": "docker compose logs -f backend"
+  },
+  "workspaces": [
+    "packages/shared",
+    "apps/backend",
+    "apps/landing",
+    "apps/admin"
+  ]
+}

@@ -1,0 +1,16 @@
+---
+description: Mann backend API conventions
+globs: apps/backend/**/*
+alwaysApply: false
+---
+
+# Backend Conventions
+
+- TypeScript, Express, Prisma, MongoDB (Docker)
+- REST under `/api/v1/` — see `docs/api-spec.md`
+- Roles: listener, artist, admin (RBAC middleware)
+- Audio in S3-compatible storage; stream with `Accept-Ranges`
+- Payments: idempotent webhooks, auditable ledger, configurable commission
+- Upload flow: validate → store → metadata → publish (draft → published)
+- Listen events: async, non-blocking
+- Never expose raw storage keys; use signed URLs for media

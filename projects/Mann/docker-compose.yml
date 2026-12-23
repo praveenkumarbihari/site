@@ -1,0 +1,106 @@
+# Mann local stack — MongoDB + MinIO + Redis + Backend API
+# Usage:
+#   docker compose up -d --build
+#   docker compose exec backend node dist/scripts/seed.js
+#
+# API: http://localhost:4000/health
+# MinIO console: http://localhost:9001 (mann / mann_dev_secret)
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: mann-mongodb
+    restart: unless-stopped
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - mann_mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  mongo-init:
+    image: mongo:7
+    container_name: mann-mongo-init
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    restart: "no"
+    entrypoint: >
+      mongosh "mongodb://mongodb:27017"
+      --eval "try { rs.status(); print('replica set ok'); } catch(e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongodb:27017' }] }); print('replica set initiated'); }"
+
+  redis:
+    image: redis:7-alpine
+    container_name: mann-redis
+    restart: unless-stopped
+    ports:
+      - "6380:6379"
+    volumes:
+      - mann_redis_data:/data
+
+  minio:
+    image: quay.io/minio/minio:RELEASE.2024-12-18T13-15-44Z
+    container_name: mann-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: mann
+      MINIO_ROOT_PASSWORD: mann_dev_secret
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - mann_minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  backend:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    container_name: mann-backend
+    restart: unless-stopped
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      mongo-init:
+        condition: service_completed_successfully
+      minio:
+        condition: service_healthy
+    ports:
+      - "4000:4000"
+    environment:
+      PORT: "4000"
+      NODE_ENV: production
+      API_BASE_PATH: /api/v1
+      DATABASE_URL: mongodb://mongodb:27017/mann?replicaSet=rs0
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: dev-secret-change-me
+      JWT_EXPIRES_IN: 7d
+      ADMIN_EMAIL: admin@mann.app
+      ADMIN_PASSWORD: admin123
+      DEMO_PHONE: "9876543210"
+      DEMO_OTP: "123456"
+      OTP_EXPIRY_SECONDS: "300"
+      SUPPORT_COMMISSION_RATE: "0.10"
+      CORS_ORIGIN: http://localhost:3000,http://localhost:3001,http://localhost:3002,http://localhost:5173
+      USE_LOCAL_STORAGE: "false"
+      S3_ENDPOINT: http://minio:9000
+      S3_ACCESS_KEY: mann
+      S3_SECRET_KEY: mann_dev_secret
+      S3_BUCKET: mann-audio
+      S3_REGION: ap-south-1
+
+volumes:
+  mann_mongo_data:
+  mann_redis_data:
+  mann_minio_data:

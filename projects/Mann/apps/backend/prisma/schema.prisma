@@ -1,0 +1,142 @@
+// Mann database schema — MongoDB (Docker)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 String   @id @default(uuid()) @map("_id")
+  email              String?  @unique
+  phone              String?  @unique
+  passwordHash       String   @map("password_hash")
+  name               String
+  role               String   @default("listener")
+  isActive           Boolean  @default(true) @map("is_active")
+  preferredLanguages String   @default("[]") @map("preferred_languages")
+  preferredGenres    String   @default("[]") @map("preferred_genres")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  artist              Artist?
+  follows             Follow[]
+  savedTracks         SavedTrack[]
+  listenEvents        ListenEvent[]
+  supportTransactions SupportTransaction[] @relation("Supporter")
+
+  @@map("users")
+}
+
+model Artist {
+  id              String   @id @default(uuid()) @map("_id")
+  userId          String   @unique @map("user_id")
+  artistName      String   @map("artist_name")
+  bio             String   @default("")
+  profileImageUrl String?  @map("profile_image_url")
+  genres          String   @default("[]")
+  languages       String   @default("[]")
+  location        String?
+  verifiedStatus  String   @default("pending") @map("verified_status")
+  followerCount   Int      @default(0) @map("follower_count")
+  listenerCount   Int      @default(0) @map("listener_count")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  user                User                 @relation(fields: [userId], references: [id])
+  tracks              Track[]
+  follows             Follow[]
+  supportTransactions SupportTransaction[]
+
+  @@map("artists")
+}
+
+model Track {
+  id                String    @id @default(uuid()) @map("_id")
+  artistId          String    @map("artist_id")
+  title             String
+  albumId           String?   @map("album_id")
+  audioStorageKey   String    @map("audio_storage_key")
+  artworkUrl        String?   @map("artwork_url")
+  genre             String
+  language          String
+  durationSeconds   Int       @default(0) @map("duration_seconds")
+  lyrics            String?
+  creationType      String    @default("HUMAN") @map("creation_type")
+  aiTransparency    String?   @map("ai_transparency")
+  rightsDeclaration Boolean   @default(false) @map("rights_declaration")
+  status            String    @default("draft")
+  publishedAt       DateTime? @map("published_at")
+  playCount         Int       @default(0) @map("play_count")
+  saveCount         Int       @default(0) @map("save_count")
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  artist       Artist        @relation(fields: [artistId], references: [id])
+  savedBy      SavedTrack[]
+  listenEvents ListenEvent[]
+
+  @@map("tracks")
+}
+
+model Follow {
+  id        String   @id @default(uuid()) @map("_id")
+  userId    String   @map("user_id")
+  artistId  String   @map("artist_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user   User   @relation(fields: [userId], references: [id])
+  artist Artist @relation(fields: [artistId], references: [id])
+
+  @@unique([userId, artistId])
+  @@map("follows")
+}
+
+model SavedTrack {
+  id        String   @id @default(uuid()) @map("_id")
+  userId    String   @map("user_id")
+  trackId   String   @map("track_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user  User  @relation(fields: [userId], references: [id])
+  track Track @relation(fields: [trackId], references: [id])
+
+  @@unique([userId, trackId])
+  @@map("saved_tracks")
+}
+
+model ListenEvent {
+  id                    String   @id @default(uuid()) @map("_id")
+  userId                String?  @map("user_id")
+  trackId               String   @map("track_id")
+  artistId              String   @map("artist_id")
+  durationPlayedSeconds Int      @map("duration_played_seconds")
+  completionPercentage  Float    @map("completion_percentage")
+  createdAt             DateTime @default(now()) @map("created_at")
+
+  user  User? @relation(fields: [userId], references: [id])
+  track Track @relation(fields: [trackId], references: [id])
+
+  @@map("listen_events")
+}
+
+model SupportTransaction {
+  id                String    @id @default(uuid()) @map("_id")
+  supporterId       String    @map("supporter_id")
+  artistId          String    @map("artist_id")
+  amountPaise       Int       @map("amount_paise")
+  platformFeePaise  Int       @map("platform_fee_paise")
+  artistAmountPaise Int       @map("artist_amount_paise")
+  currency          String    @default("INR")
+  status            String    @default("INITIATED")
+  message           String?
+  paymentReference  String?   @map("payment_reference")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  completedAt       DateTime? @map("completed_at")
+
+  supporter User   @relation("Supporter", fields: [supporterId], references: [id])
+  artist    Artist @relation(fields: [artistId], references: [id])
+
+  @@map("support_transactions")
+}

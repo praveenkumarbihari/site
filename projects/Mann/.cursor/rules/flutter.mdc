@@ -1,0 +1,15 @@
+---
+description: Mann Flutter mobile app conventions
+globs: apps/mobile/**/*
+alwaysApply: false
+---
+
+# Flutter Conventions
+
+- Feature-first structure: `lib/features/<name>/`
+- State: Riverpod; HTTP: Dio; audio: just_audio
+- Consume backend REST API — contracts in `docs/api-spec.md`
+- Support range-request streaming for seek/scrub
+- India-first UX: ₹ amounts, regional language support planned
+- Artist mode: upload flow, dashboard (separate from listener tabs)
+- Player is global (overlay/bottom sheet), persists across navigation

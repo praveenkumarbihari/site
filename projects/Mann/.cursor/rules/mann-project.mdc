@@ -1,0 +1,26 @@
+---
+description: Mann creator-first music platform — core project context
+alwaysApply: true
+---
+
+# Mann Project Context
+
+Creator-first free music platform (India-first). **Not a Spotify clone.**
+
+## Monorepo
+- `apps/landing` — Next.js marketing site
+- `apps/backend` — Node.js API (uploads, streaming, payments)
+- `apps/mobile` — Flutter listener/artist app
+- `docs/` — PRD, architecture, API spec, data model
+
+## Non-negotiables
+1. Music playback is **free** — no listener subscription gate
+2. **No pay-to-win discovery** — support is one ranking signal among many
+3. Tracks declare creation type: HUMAN | AI | HYBRID
+4. MVP = Phase 1 only: stream, upload, publish, follow, direct support
+
+## Before implementing features
+Read `docs/mvp-scope.md` for P0/P1/P2 priority. Default to P0 unless user asks for more.
+
+## North star
+Weekly Meaningful Music Connections (follow, save, support, share — not just minutes streamed)
